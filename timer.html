@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E Clock - Timer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f9fafb; color: #111827; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+
+    /* Navbar */
+    nav {
+      width: 100%;
+      background: #2563eb;
+      padding: 14px 0;
+      display: flex;
+      justify-content: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .section { margin-top: 100px; width: 100%; display: flex; justify-content: center; }
+
+    .wrapper {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 60px 40px;
+      text-align: center;
+      max-width: 600px;
+      width: 95%;
+    }
+    .title { font-size: 32px; font-weight: 700; margin-bottom: 25px; color: #2563eb; }
+    .time-display { font-size: 70px; font-weight: bold; margin-bottom: 20px; font-family: 'Courier New', Courier, monospace; }
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+      font-size: 16px;
+    }
+    .btn:hover { background: #1d4ed8; }
+    input { padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a>Timer</a>
+  </nav>
+
+  <!-- Timer -->
+  <div id="timer" class="section">
+    <div class="wrapper">
+      <div class="title">Timer</div>
+      <input type="number" id="timerMinutes" placeholder="Minutes" min="1" />
+      <div id="timer-display" class="time-display">00:00</div>
+      <div class="controls">
+        <button id="startTimerBtn" class="btn">Start</button>
+        <button id="resetTimerBtn" class="btn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const timerMinutes = document.getElementById('timerMinutes');
+    const timerDisplay = document.getElementById('timer-display');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const resetTimerBtn = document.getElementById('resetTimerBtn');
+
+    let timerInterval;
+    let timerRemaining = 0;
+
+    function updateTimerDisplay() {
+      const minutes = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const seconds = String(timerRemaining % 60).padStart(2, '0');
+      timerDisplay.textContent = `${minutes}:${seconds}`;
+    }
+
+    startTimerBtn.addEventListener('click', () => {
+      if (timerMinutes.value) {
+        timerRemaining = parseInt(timerMinutes.value) * 60;
+        updateTimerDisplay();
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            alert('⏲️ Timer finished!');
+          }
+        }, 1000);
+      }
+    });
+
+    resetTimerBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerRemaining = 0;
+      updateTimerDisplay();
+    });
+  </script>
+</body>
+</html>

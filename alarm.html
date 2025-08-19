@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E Clock - Alarm & Timer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f9fafb; color: #111827; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+
+    /* Navbar */
+    nav {
+      width: 100%;
+      background: #2563eb;
+      padding: 14px 0;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    nav a:hover { text-decoration: underline; }
+
+    .section { display: none; margin-top: 100px; width: 100%; display: flex; justify-content: center; }
+
+    /* Shared Wrapper */
+    .wrapper {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 60px 40px;
+      text-align: center;
+      max-width: 600px;
+      width: 95%;
+    }
+    .title { font-size: 32px; font-weight: 700; margin-bottom: 25px; color: #2563eb; }
+    .time-display { font-size: 70px; font-weight: bold; margin-bottom: 20px; font-family: 'Courier New', Courier, monospace; }
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+      font-size: 16px;
+    }
+    .btn:hover { background: #1d4ed8; }
+    input { padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a data-section="stopwatch">Stopwatch</a>
+    <a data-section="alarm">Alarm</a>
+    <a data-section="timer">Timer</a>
+  </nav>
+  <!-- Alarm -->
+  <div id="alarm" class="section">
+    <div class="wrapper">
+      <div class="title">Alarm</div>
+      <input type="time" id="alarmTime" />
+      <div class="controls">
+        <button id="setAlarmBtn" class="btn">Set Alarm</button>
+        <button id="clearAlarmBtn" class="btn">Clear Alarm</button>
+      </div>
+      <p id="alarmStatus"></p>
+    </div>
+  </div>
+
+
+  <script>
+    // Stopwatch
+    const stopwatchTimeEl = document.getElementById('stopwatch-time');
+    const startStopBtn = document.getElementById('startStopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let stopwatchInterval;
+    let elapsed = 0;
+    let running = false;
+
+    function formatStopwatch(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      const tenths = Math.floor((ms % 1000) / 100);
+      return `${hours}:${minutes}:${seconds}.${tenths}`;
+    }
+
+    function updateStopwatch() {
+      stopwatchTimeEl.textContent = formatStopwatch(elapsed);
+    }
+
+    startStopBtn.addEventListener('click', () => {
+      if (!running) {
+        running = true;
+        const startTime = Date.now() - elapsed;
+        stopwatchInterval = setInterval(() => {
+          elapsed = Date.now() - startTime;
+          updateStopwatch();
+        }, 100);
+        startStopBtn.textContent = 'Stop';
+      } else {
+        running = false;
+        clearInterval(stopwatchInterval);
+        startStopBtn.textContent = 'Start';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      running = false;
+      clearInterval(stopwatchInterval);
+      elapsed = 0;
+      updateStopwatch();
+      startStopBtn.textContent = 'Start';
+    });
+
+    // Alarm
+    const alarmTimeInput = document.getElementById('alarmTime');
+    const setAlarmBtn = document.getElementById('setAlarmBtn');
+    const clearAlarmBtn = document.getElementById('clearAlarmBtn');
+    const alarmStatus = document.getElementById('alarmStatus');
+
+    let alarmTime = null;
+    let alarmTimeout;
+
+    setAlarmBtn.addEventListener('click', () => {
+      if (alarmTimeInput.value) {
+        const now = new Date();
+        alarmTime = new Date(now.toDateString() + ' ' + alarmTimeInput.value);
+        if (alarmTime < now) alarmTime.setDate(alarmTime.getDate() + 1);
+        const timeToAlarm = alarmTime.getTime() - now.getTime();
+
+        alarmTimeout = setTimeout(() => {
+          alert('⏰ Alarm!');
+        }, timeToAlarm);
+
+        alarmStatus.textContent = 'Alarm set for ' + alarmTime.toLocaleTimeString();
+      }
+    });
+
+    clearAlarmBtn.addEventListener('click', () => {
+      clearTimeout(alarmTimeout);
+      alarmStatus.textContent = 'Alarm cleared';
+    });
+
+    // Timer
+    const timerMinutes = document.getElementById('timerMinutes');
+    const timerDisplay = document.getElementById('timer-display');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const resetTimerBtn = document.getElementById('resetTimerBtn');
+
+    let timerInterval;
+    let timerRemaining = 0;
+
+    function updateTimerDisplay() {
+      const minutes = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const seconds = String(timerRemaining % 60).padStart(2, '0');
+      timerDisplay.textContent = `${minutes}:${seconds}`;
+    }
+
+    startTimerBtn.addEventListener('click', () => {
+      if (timerMinutes.value) {
+        timerRemaining = parseInt(timerMinutes.value) * 60;
+        updateTimerDisplay();
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            alert('⏲️ Timer finished!');
+          }
+        }, 1000);
+      }
+    });
+
+    resetTimerBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerRemaining = 0;
+      updateTimerDisplay();
+    });
+
+    // Navigation
+    const navLinks = document.querySelectorAll('nav a');
+    const sections = document.querySelectorAll('.section');
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        const target = link.getAttribute('data-section');
+        sections.forEach(sec => sec.style.display = 'none');
+        document.getElementById(target).style.display = 'flex';
+      });
+    });
+  </script>
+</body>
+</html>

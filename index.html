@@ -1,0 +1,133 @@
+                            <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E Clock</title>
+  <style>
+    /* Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+    font-family: 'Segoe UI',Roboto, Helvetica, Arial, sans-serif;
+     background: #f9fafb;
+      color: #111827; display:
+       flex; flex-direction: column;
+        align-items: center;
+         height: 100vh; 
+         }
+
+    /* Navbar */
+    nav {
+      width: 100%;
+      background: #2563eb;
+      padding: 14px 0;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      position: fixed;
+      top: 0;
+      left: 0;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 18px;
+    }
+    nav a:hover { text-decoration: underline; }
+
+    /* Container */
+    .clock-wrapper {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 60px 40px;
+      text-align: center;
+      max-width: 600px;
+      width: 95%;
+      margin-top: 100px;
+    }
+
+    .clock-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 25px;
+      color: #2563eb;
+    }
+
+    .clock-time {
+      font-size: 90px;
+      font-weight: 700;
+      font-family: 'Courier New', Courier, monospace;
+      margin-bottom: 20px;
+      color: #111827;
+    }
+
+    .clock-date {
+      font-size: 20px;
+      color: #6b7280;
+      margin-bottom: 30px;
+    }
+
+    .controls { display: flex; justify-content: center; gap: 10px; }
+
+    .btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+      font-size: 16px;
+    }
+    .btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="./stopwatch.html">Stopwatch</a>
+    <a href="./alarm.html">Alarm</a>
+    <a href="./timer.html">Timer</a>
+  </nav>
+
+  <div class="clock-wrapper">
+    <div class="clock-title">E Clock</div>
+    <div id="time" class="clock-time">00:00:00</div>
+    <div id="date" class="clock-date">Mon, Jan 1, 2001</div>
+    <div class="controls">
+      <button id="toggle" class="btn">Use 24‑hour</button>
+    </div>
+  </div>
+
+  <script>
+    const timeEl = document.getElementById('time');
+    const dateEl = document.getElementById('date');
+    const toggleBtn = document.getElementById('toggle');
+    let use24h = false;
+
+    function render() {
+      const now = new Date();
+      const time = new Intl.DateTimeFormat(undefined, {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !use24h
+      }).format(now);
+      const date = new Intl.DateTimeFormat(undefined, {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      }).format(now);
+
+      timeEl.textContent = time;
+      dateEl.textContent = date;
+    }
+
+    render();
+    setInterval(render, 1000);
+
+    toggleBtn.addEventListener('click', () => {
+      use24h = !use24h;
+      toggleBtn.textContent = use24h ? 'Use 12‑hour' : 'Use 24‑hour';
+      render();
+    });
+  </script>
+</body>
+</html>
